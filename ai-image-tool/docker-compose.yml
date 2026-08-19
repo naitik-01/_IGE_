@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  ai-image-studio:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai_image_studio
+    ports:
+      - "8000:8000"
+    volumes:
+      - hf_cache:/app/model_cache
+    restart: unless-stopped
+    environment:
+      - OMP_NUM_THREADS=4
+      - MKL_NUM_THREADS=4
+
+volumes:
+  hf_cache:
+    driver: local

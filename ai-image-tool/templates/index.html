@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Studio Pro — Next-Gen CPU Image Generation Engine</title>
+    <meta name="description" content="Local-first CPU AI Image Studio for photorealistic generation and image transformation.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Ambient Background Effects -->
+    <div class="ambient-mesh">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- App Header -->
+        <header class="app-header">
+            <div class="brand">
+                <div class="logo-box">
+                    <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>AI Studio <span class="gradient-text">Pro</span></h1>
+                    <p class="brand-subtitle">Local CPU Generation Engine</p>
+                </div>
+            </div>
+
+            <div class="cpu-badge" id="hardwareBadge" title="System Hardware Profile">
+                <span class="pulse-dot" id="statusDot"></span>
+                <span id="badgeText">Detecting Hardware...</span>
+            </div>
+        </header>
+
+        <!-- Mode Switcher Navigation -->
+        <nav class="mode-nav">
+            <button type="button" class="mode-btn active" id="tabTextToImage" data-mode="text">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="M2 2l7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg>
+                <span>Text-to-Image</span>
+            </button>
+            <button type="button" class="mode-btn" id="tabImageTransform" data-mode="image">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                <span>Image Transformation</span>
+            </button>
+        </nav>
+
+        <!-- Main Card Workspace -->
+        <main class="main-card">
+            
+            <!-- Toast Notification Banner -->
+            <div id="toast" class="toast hidden">
+                <div class="toast-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                </div>
+                <span id="toastMessage"></span>
+                <button type="button" class="toast-close" id="closeToastBtn">&times;</button>
+            </div>
+
+            <!-- Upload Section (Hidden in Text-to-Image mode by default) -->
+            <section class="upload-section hidden" id="uploadSection">
+                <div class="section-label">
+                    <span class="label-number">1</span>
+                    <h3>Upload Input Image</h3>
+                    <span class="badge-tag">Required for Image Edit</span>
+                </div>
+
+                <div class="drop-zone" id="dropZone">
+                    <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/jpg,image/jfif" class="file-input">
+                    
+                    <!-- Empty Drop State -->
+                    <div class="drop-content" id="dropContent">
+                        <div class="upload-icon-wrapper">
+                            <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                        </div>
+                        <p class="drop-primary">Drag & drop image here, or <span class="browse-link">browse file</span></p>
+                        <p class="drop-secondary">Supports JPG, PNG, WEBP, WhatsApp photos (Max 10MB)</p>
+                    </div>
+
+                    <!-- Selected Image Preview State -->
+                    <div class="preview-container hidden" id="previewContainer">
+                        <div class="preview-wrapper">
+                            <img id="imagePreview" alt="Input Preview" class="image-preview">
+                            <button type="button" id="removeFileBtn" class="remove-btn" title="Remove image">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="file-info">
+                            <span id="fileName" class="file-name">image.jpg</span>
+                            <span id="fileMeta" class="file-meta">--</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Preset Prompt Chips Library -->
+            <section class="presets-section">
+                <div class="section-header">
+                    <div class="section-label">
+                        <span class="label-number" id="promptStepNum">1</span>
+                        <h3>Instant Style Presets</h3>
+                    </div>
+                    <span class="preset-tip">Click any preset to select</span>
+                </div>
+
+                <div class="preset-chips-grid" id="presetGrid">
+                    <button type="button" class="chip-btn" data-prompt="Cinematic cyberpunk neon metropolis, raining streets, octane render 8k, volumetric lighting, hyperrealistic">
+                        <span class="chip-icon">🌌</span> Cyberpunk City
+                    </button>
+                    <button type="button" class="chip-btn" data-prompt="Photorealistic 85mm portrait, studio lighting, sharp focus, natural skin texture, masterpiece">
+                        <span class="chip-icon">📸</span> 85mm Portrait
+                    </button>
+                    <button type="button" class="chip-btn" data-prompt="Masterpiece anime illustration, vibrant colors, Makoto Shinkai style, highly detailed fantasy background">
+                        <span class="chip-icon">🎨</span> Studio Anime
+                    </button>
+                    <button type="button" class="chip-btn" data-prompt="Impasto oil painting on canvas, expressive brush strokes, rich texture, dramatic starry night lighting">
+                        <span class="chip-icon">🖌️</span> Oil Masterpiece
+                    </button>
+                    <button type="button" class="chip-btn" data-prompt="Cute 3D animated character, Pixar Disney style, soft studio lighting, ultra detailed 8k render">
+                        <span class="chip-icon">🔮</span> 3D Pixar Style
+                    </button>
+                    <button type="button" class="chip-btn" data-prompt="Detailed graphite pencil sketch, fine hatching lines, artistic monochrome portrait, high contrast">
+                        <span class="chip-icon">✏️</span> Pencil Sketch
+                    </button>
+                    <button type="button" class="chip-btn" data-prompt="Majestic mountain landscape at golden hour, dramatic clouds, vivid sunset colors, hyperrealistic nature">
+                        <span class="chip-icon">🌅</span> Golden Hour Nature
+                    </button>
+                    <button type="button" class="chip-btn" data-prompt="Dark fantasy studio portrait, glowing magic runes, ethereal fog, ultra detailed 8k cinematic art">
+                        <span class="chip-icon">🎭</span> Dark Fantasy
+                    </button>
+                </div>
+            </section>
+
+            <!-- Prompt Input Section (Custom + Presets merged) -->
+            <section class="prompt-section">
+                <div class="prompt-header">
+                    <label for="promptInput">
+                        <span>Creative Prompt Instruction</span>
+                        <span class="optional-tag" id="promptOptionalTag">(Optional for Image Variation)</span>
+                    </label>
+                    <div class="prompt-actions-sm">
+                        <button type="button" id="clearPromptBtn" class="text-link-btn" title="Clear prompt text">Clear</button>
+                    </div>
+                </div>
+
+                <div class="textarea-wrapper">
+                    <textarea id="promptInput" class="prompt-textarea" rows="3" placeholder="Click a preset above or type your custom prompt here..."></textarea>
+                    <div class="textarea-footer">
+                        <span id="charCount" class="char-count">0 / 300</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Action Button Section -->
+            <section class="action-section">
+                <button type="button" id="generateBtn" class="generate-btn">
+                    <svg class="btn-icon spark-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+                    </svg>
+                    <span id="btnText">Generate Image</span>
+                </button>
+            </section>
+
+            <!-- Loading & Generation Progress Bar -->
+            <div id="loadingState" class="loading-state hidden">
+                <div class="loading-bar-container">
+                    <div class="loading-bar-fill" id="loadingBarFill"></div>
+                </div>
+                <div class="loading-status-box">
+                    <div class="spinner"></div>
+                    <p id="loadingStatusText" class="loading-text">Preparing local PyTorch CPU engine...</p>
+                </div>
+            </div>
+
+            <!-- Result Showcase Section -->
+            <section id="resultSection" class="result-section hidden">
+                <div class="result-header">
+                    <h2><span class="sparkle">✨</span> Generated Output</h2>
+                    <div class="view-toggles" id="viewToggles">
+                        <button type="button" class="toggle-btn active" id="btnShowOutput">Output</button>
+                        <button type="button" class="toggle-btn hidden" id="btnCompare">Compare Side-by-Side</button>
+                    </div>
+                </div>
+
+                <!-- Single View Container -->
+                <div class="result-image-wrapper" id="singleViewWrapper">
+                    <img id="resultImage" alt="Generated Output" class="result-image">
+                    <button type="button" class="fullscreen-trigger-btn" id="openModalBtn" title="View Fullscreen">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
+                    </button>
+                </div>
+
+                <!-- Side-by-Side Comparison Container -->
+                <div class="comparison-grid hidden" id="comparisonWrapper">
+                    <div class="comp-card">
+                        <span class="comp-label">Original Upload</span>
+                        <img id="compOriginalImage" alt="Original Upload" class="comp-image">
+                    </div>
+                    <div class="comp-card">
+                        <span class="comp-label">AI Transformed</span>
+                        <img id="compResultImage" alt="AI Result" class="comp-image">
+                    </div>
+                </div>
+
+                <!-- Action Toolbar -->
+                <div class="result-actions">
+                    <a id="downloadBtn" download="ai-generated-image.png" class="action-btn download-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        <span>Download PNG</span>
+                    </a>
+                    <button type="button" id="copyBtn" class="action-btn secondary-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        <span>Copy Image</span>
+                    </button>
+                    <button type="button" id="regenerateBtn" class="action-btn secondary-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                        <span>Regenerate</span>
+                    </button>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Fullscreen Modal -->
+    <div class="modal hidden" id="imageModal">
+        <div class="modal-backdrop" id="modalBackdrop"></div>
+        <div class="modal-content">
+            <button type="button" class="modal-close" id="closeModalBtn">&times;</button>
+            <img id="modalImage" alt="Fullscreen View" class="modal-img">
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
